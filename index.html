@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empresas con Convenio</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding: 20px;
+        }
+        h2 {
+            color: #004080;
+            font-weight: bold;
+        }
+        .btn-info {
+            background-color: #0dcaf0;
+            border: none;
+        }
+        .btn-info:hover {
+            background-color: #31d2f2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2 class="mb-4 text-center">Empresas con Convenio</h2>
+
+        <div class="d-flex justify-content-center mb-3 gap-2">
+            <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+                + Agregar nuevo beneficio
+            </button>
+
+            <!-- 🔹 Botón de contactos -->
+            <button class="btn btn-info" id="btnContactos">
+                📞 Ver Contactos del Teléfono
+            </button>
+        </div>
+
+        <table class="table table-striped">
+            <thead class="table-primary">
+                <tr>
+                    <th>Empresa</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Innovaforce</td>
+                    <td>Convenio para desarrollo tecnológico</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning">Editar</button>
+                        <button class="btn btn-sm btn-danger">Eliminar</button>
+                    </td>
+                </tr>
+                <tr>
+                    <td>TechMX</td>
+                    <td>Descuentos en cursos y certificaciones</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning">Editar</button>
+                        <button class="btn btn-sm btn-danger">Eliminar</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- 📱 Contenedor donde se mostrarán los contactos -->
+        <div id="listaContactos" class="mt-4"></div>
+    </div>
+
+    <!-- Modal Agregar -->
+    <div class="modal fade" id="modalAgregar" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog">
+            <form class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Agregar nuevo beneficio</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Empresa</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-success">Guardar</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- 🔔 Notificación de bienvenida -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function() {
+        if ("Notification" in window) {
+            if (Notification.permission === "default") {
+                Notification.requestPermission().then(function(permission) {
+                    if (permission === "granted") mostrarNotificacion();
+                });
+            } else if (Notification.permission === "granted") {
+                mostrarNotificacion();
+            }
+        }
+
+        function mostrarNotificacion() {
+            const noti = new Notification("Gracias por volver", {
+                body: "¡Bienvenido! Presiona aceptar para continuar.",
+                icon: "https://cdn-icons-png.flaticon.com/512/992/992700.png"
+            });
+            noti.onclick = function() { noti.close(); };
+        }
+    });
+    </script>
+
+    <!-- 📞 Script para acceder a los contactos del teléfono -->
+    <script>
+    document.getElementById("btnContactos").addEventListener("click", async () => {
+        if (!("contacts" in navigator && "select" in navigator.contacts)) {
+            alert("Tu navegador no permite acceder a los contactos.\nPrueba desde Chrome Android o instala esta página como App (PWA).");
+            return;
+        }
+
+        try {
+            const contactos = await navigator.contacts.select(["name", "tel"], { multiple: true });
+            mostrarContactos(contactos);
+        } catch (err) {
+            console.error(err);
+            alert("No se pudieron obtener los contactos o no diste permiso.");
+        }
+    });
+
+    function mostrarContactos(contactos) {
+        const lista = document.getElementById("listaContactos");
+        lista.innerHTML = "<h5>📋 Contactos seleccionados:</h5><ul class='list-group'>";
+        contactos.forEach(c => {
+            lista.innerHTML += `<li class='list-group-item'>
+                <strong>${c.name}</strong><br>${c.tel ? c.tel.join(', ') : 'Sin teléfono'}
+            </li>`;
+        });
+        lista.innerHTML += "</ul>";
+    }
+    </script>
+
+</body>
+</html>
